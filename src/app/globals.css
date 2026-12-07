@@ -152,7 +152,12 @@ a { color: inherit; }
 .stages li { display: flex; gap: 16px; align-items: baseline; color: var(--text-subtle); }
 .stages li[data-current="true"] { color: var(--text); }
 .stages time { color: var(--text-muted); min-width: 64px; }
-.running-bar { height: 1px; background: var(--raised); overflow: hidden; margin-top: 16px; }
+.stages li { animation: rise 0.25s var(--ease-out) both; }
+.stages li[data-current="true"] span::after { content: "_"; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.running { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.running time { font-variant-numeric: tabular-nums; min-width: 6ch; text-align: right; }
+.running-bar { flex: 1; height: 1px; background: var(--raised); overflow: hidden; }
 .running-bar::after {
   content: ""; display: block; height: 100%; width: 30%; background: var(--text-subtle);
   animation: run 1.2s var(--ease) infinite;

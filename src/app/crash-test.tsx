@@ -122,6 +122,12 @@ function errorCode(code: string | undefined): ErrorCode {
 }
 
 function Progress({ stages }: { stages: Stage[] }) {
+  const [startedAt] = useState(() => performance.now());
+  const [elapsedMs, setElapsedMs] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setElapsedMs(performance.now() - startedAt), 100);
+    return () => clearInterval(timer);
+  }, [startedAt]);
   return (
     <section className="section" aria-label={text.stages.title}>
       <div className="wrap">
@@ -133,7 +139,11 @@ function Progress({ stages }: { stages: Stage[] }) {
             </li>
           ))}
         </ol>
-        <div className="running-bar" aria-hidden="true" />
+        {/* Hidden from assistive tech: it sits in a live region and would be announced every tick. */}
+        <div className="running" aria-hidden="true">
+          <div className="running-bar" />
+          <time className="mono muted">{(elapsedMs / 1000).toFixed(1)}s</time>
+        </div>
       </div>
     </section>
   );
