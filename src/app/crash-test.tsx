@@ -31,7 +31,7 @@ export function CrashTest({ children }: { children: ReactNode }) {
     const stages: Stage[] = [];
     setState({ status: "running", stages });
     try {
-      const response = await fetch(`/api/crash?wallet=${encodeURIComponent(address)}`);
+      const response = await fetch(`/api/v1/crash?wallet=${encodeURIComponent(address)}`);
       if (!response.ok || !response.body) {
         const problem = (await response.json().catch(() => ({}))) as { code?: string };
         setState({ status: "failed", code: errorCode(problem.code) });
@@ -147,7 +147,7 @@ function Report({ report }: { report: CrashReport }) {
         <Account key={account.subaccount} account={account} scenarios={scenarios} authority={report.authority} />
       ))}
       <div className="wrap">
-        <p className="muted small">{text.report.testedAt.replace("{time}", date.format(report.testedAt))}</p>
+        <p className="muted small">{text.report.testedAt.replace("{time}", date.format(new Date(report.testedAt)))}</p>
       </div>
     </>
   );
@@ -205,7 +205,7 @@ function ScenarioCard({ run, scenario, account }: { run: Run; scenario: Scenario
     <article className="scenario" aria-label={scenario?.label}>
       <div>
         <div className="mono subtle">{scenario?.label}</div>
-        {scenario?.reopenAt && <div className="mono muted">{text.report.recordedOn}: {date.format(scenario.reopenAt)}</div>}
+        {scenario?.reopenAt && <div className="mono muted">{text.report.recordedOn}: {date.format(new Date(scenario.reopenAt))}</div>}
       </div>
       <div>
         <p className="verdict" data-verdict={run.verdict}>{text.report.verdict[run.verdict]}</p>

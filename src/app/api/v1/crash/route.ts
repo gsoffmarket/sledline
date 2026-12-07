@@ -2,12 +2,10 @@
 // {"type":"report"} or {"type":"error"} line. A fork costs seconds of CPU and a few hundred MB, so
 // runs are capped globally and per client.
 import { randomUUID } from "node:crypto";
-import os from "node:os";
-import path from "node:path";
 import { isAddress } from "@solana/kit";
 import { crashTest, NoClosingExposureError } from "@/crash";
 import { NotFoundError } from "@/phoenix";
-import { SolanaRpc } from "@/solana";
+import { rpc } from "../rpc";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +13,6 @@ export const maxDuration = 300;
 
 const RUNS_MAX = 2;
 const RETRY_AFTER_S = 30;
-const rpc = new SolanaRpc(rpcUrl(), process.env.PROGRAM_CACHE_DIR ?? path.join(os.tmpdir(), "sledline-programs"));
 const running = new Set<string>();
 
 export async function GET(request: Request): Promise<Response> {
@@ -60,8 +57,3 @@ function log(entry: Record<string, unknown>): void {
   console.log(JSON.stringify({ at: new Date().toISOString(), ...entry }));
 }
 
-function rpcUrl(): string {
-  const url = process.env.SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com";
-  if (!/^https:\/\//.test(url)) throw new Error("SOLANA_RPC_URL must be an https URL");
-  return url;
-}

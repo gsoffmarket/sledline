@@ -9,8 +9,6 @@ import {
 } from "@solana/kit";
 import type { SolanaRpc } from "./solana";
 
-const USDC_DECIMALS = 6;
-
 /** DepositTransaction is an unsigned deposit and what mainnet said when it was simulated. */
 export type DepositTransaction = {
   transaction: string;
@@ -18,13 +16,13 @@ export type DepositTransaction = {
   simulation: { ok: true } | { ok: false; error: string; logs: string[] };
 };
 
-/** buildDeposit builds a deposit of `amountUsd` USDC from `authority` into its subaccount. */
-export async function buildDeposit(rpc: SolanaRpc, rpcUrl: string, authority: string, subaccount: number, amountUsd: number): Promise<DepositTransaction> {
+/** buildDeposit builds a deposit of `amountMicroUsdc` (USDC has 6 decimals) from `authority` into its subaccount. */
+export async function buildDeposit(rpc: SolanaRpc, rpcUrl: string, authority: string, subaccount: number, amountMicroUsdc: bigint): Promise<DepositTransaction> {
   const client = createPhoenixClient({ rpcUrl, ws: false });
   try {
     const { instructions } = await client.ixs.buildDepositIxs({
       authority: address(authority),
-      amount: BigInt(Math.round(amountUsd * 10 ** USDC_DECIMALS)),
+      amount: amountMicroUsdc,
       traderSubaccountIndex: subaccount,
     } as never);
     const { value: latest } = await rpc.call<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [{ commitment: "confirmed" }]);

@@ -23,7 +23,7 @@ export type Run = {
   verdict: Verdict;
 };
 
-/** Fix is a verified deposit: every scenario rerun on the fork with it survives. */
+/** Fix is a verified deposit in whole USDC: every scenario rerun on the fork with it survives. */
 export type Fix = { depositUsd: number; runs: Run[] };
 
 /**
@@ -43,14 +43,14 @@ export type AccountReport = {
   breaking: Breaking;
 };
 
-/** ScenarioSummary is a scenario in plain data, ready to send to a browser. */
-export type ScenarioSummary = { id: string; label: string; reopenAt: number | null; moves: Record<string, number> };
+/** ScenarioSummary is a scenario in plain data, ready to send to a browser; times are RFC 3339 UTC. */
+export type ScenarioSummary = { id: string; label: string; reopenAt: string | null; moves: Record<string, number> };
 
 /** CrashReport is everything the crash test found for one wallet. */
 export type CrashReport = {
   authority: string;
   label: typeof FORK_LABEL;
-  testedAt: number;
+  testedAt: string;
   scenarios: ScenarioSummary[];
   accounts: AccountReport[];
 };
@@ -107,8 +107,12 @@ export async function crashTest(rpc: SolanaRpc, authority: string, progress: (st
   return {
     authority,
     label: FORK_LABEL,
-    testedAt: Date.now(),
-    scenarios: scenarios.map((scenario) => ({ ...scenario, moves: Object.fromEntries(scenario.moves) })),
+    testedAt: new Date().toISOString(),
+    scenarios: scenarios.map((scenario) => ({
+      ...scenario,
+      reopenAt: scenario.reopenAt === null ? null : new Date(scenario.reopenAt).toISOString(),
+      moves: Object.fromEntries(scenario.moves),
+    })),
     accounts,
   };
 }

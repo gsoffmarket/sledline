@@ -48,10 +48,10 @@ export function SignFix({ authority, subaccount, amountUsd, amountLabel }: { aut
         return;
       }
       setStep({ kind: "busy", message: text.sign.building });
-      const response = await fetch("/api/fix", {
+      const response = await fetch("/api/v1/fix", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ wallet: authority, subaccount, amountUsd }),
+        body: JSON.stringify({ wallet: authority, subaccount, amountMicroUsdc: String(BigInt(amountUsd) * 1_000_000n) }),
       });
       if (!response.ok) {
         setStep({ kind: "error", message: text.sign.failed });
