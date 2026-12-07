@@ -19,9 +19,11 @@ The server needs Node 22+, about 600 MB of memory per concurrent crash test (mea
 
 ## Deploy and roll back
 
-The page is served by Vercel and the API runs on a VPS. Vercel builds with `SLEDLINE_API_ORIGIN` set to the VPS's https origin, so the browser stays on one origin and forks never run in Vercel functions.
+The live app runs entirely on Vercel: the page from its CDN and both API routes as 300-second Node functions, deployed from `main`. Each crash test gets its own function, so concurrent traders do not queue behind one server. To roll back, promote the previous deployment in Vercel. The app is stateless, so a rollback migrates nothing.
 
-The VPS is shared with other projects, so Sledline stays inside `~/sledline` with its own Compose project (`deploy/compose.yml`). It is capped at 1 GB of memory and 1.5 CPUs, runs one crash test at a time, and has a raised OOM score so the kernel kills it before any neighbour. Its port is bound only on the gateway of the shared reverse proxy's network.
+A container for a VPS is kept ready as a fallback, for example if Vercel's function limits start to bite. On the shared VPS it stays inside `~/sledline` with its own Compose project (`deploy/compose.yml`). It is capped at 1 GB of memory and 1.5 CPUs, runs one crash test at a time, and has a raised OOM score so the kernel kills it before any neighbour. Its port is bound only on the gateway of the shared reverse proxy's network.
+
+To switch the API over, start the container, add the reverse-proxy block below, then set `SLEDLINE_API_ORIGIN` on Vercel to the VPS's https origin and redeploy. Vercel keeps serving the page and proxies `/api/v1` to the VPS. Unsetting the variable and redeploying switches back.
 
 The image is built on a workstation, not on the VPS, because `next build` on a host with little free memory invites the OOM killer:
 
@@ -33,7 +35,7 @@ scp deploy/compose.yml $VPS:sledline/compose.yml
 ssh $VPS "cd sledline && echo SLEDLINE_TAG=$tag > .env && docker compose up -d"
 ```
 
-To roll back, write the previous tag to `~/sledline/.env` and run `docker compose up -d` again. Old images stay loaded until removed with `docker image rm sledline:<tag>`. The app is stateless, so a rollback migrates nothing.
+On the VPS, to roll back, write the previous tag to `~/sledline/.env` and run `docker compose up -d` again. Old images stay loaded until removed with `docker image rm sledline:<tag>`.
 
 The reverse proxy needs one site block that points the public hostname at the bound port, `reverse_proxy 172.18.0.1:8730`, with `flush_interval -1` so the crash-test stream is not buffered.
 
@@ -41,7 +43,7 @@ Anywhere else, the repository also runs as a plain Node app (`pnpm build`, `pnpm
 
 ## Logs
 
-On the VPS: `ssh $VPS 'cd sledline && docker compose logs -f app'`. Structured JSON on stdout, one line per event: `crash.start`, `crash.done` (with `durationMs`), `crash.failed` (with `code`) and `fix.build_failed`. Each carries a `requestId`, which is also returned in the `x-request-id` header. Wallet addresses are never logged.
+In Vercel's function logs, or on the VPS with `ssh $VPS 'cd sledline && docker compose logs -f app'`. Structured JSON on stdout, one line per event: `crash.start`, `crash.done` (with `durationMs`), `crash.failed` (with `code`) and `fix.build_failed`. Each carries a `requestId`, which is also returned in the `x-request-id` header. Wallet addresses are never logged.
 
 ## Is it working for users
 

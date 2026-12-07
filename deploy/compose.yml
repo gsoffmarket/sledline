@@ -1,4 +1,4 @@
-# The crash-test server on the shared VPS. It lives in ~/sledline and touches nothing outside it.
+# The fallback crash-test server for a shared VPS. It lives in ~/sledline and touches nothing outside it.
 # Limits keep the other projects safe: a hard memory cap, and if the host itself runs short, the
 # kernel kills this container before anyone else's.
 name: sledline
