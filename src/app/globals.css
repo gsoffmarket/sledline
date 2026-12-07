@@ -21,6 +21,8 @@
   --width-max: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-snap: cubic-bezier(0.7, 0, 0.9, 0.4);
   --header-height: 64px;
 
   color-scheme: dark;
@@ -81,7 +83,17 @@ a { color: inherit; }
 }
 .header .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; letter-spacing: 0.08em; color: var(--text); }
-.mark { flex: none; }
+.mark { flex: none; overflow: visible; }
+
+/* The page's one entrance: the hero rises in, then the header mark plays the reopen. Sunday's
+   level starts at Friday's (12 units up) and gaps down to where it trades. */
+.header .mark-sunday { animation: reopen 0.24s var(--ease-snap) 0.6s both; }
+@keyframes reopen { from { transform: translateY(-12px); } }
+.hero > div > *, .test-form { animation: rise 0.5s var(--ease-out) both; }
+.hero > div > :nth-child(2) { animation-delay: 60ms; }
+.hero > div > :nth-child(3) { animation-delay: 120ms; }
+.test-form { animation-delay: 180ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .nav-links { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
 .nav-links a { text-decoration: none; font-size: 14px; text-transform: uppercase; color: var(--text); transition: color 0.15s var(--ease); }
 .nav-links a:hover { color: var(--chalk); }
@@ -126,9 +138,10 @@ a { color: inherit; }
   background: var(--chalk); color: var(--canvas);
   border: 0; border-radius: var(--radius-control);
   font: 400 14px/1 var(--font-sans); cursor: pointer;
-  transition: background 0.15s var(--ease);
+  transition: background 0.15s var(--ease), transform 0.08s var(--ease);
 }
 .button:hover { background: var(--text); }
+.button:active:not(:disabled) { transform: translateY(1px); }
 .button:disabled { background: var(--hairline); color: var(--text-muted); cursor: progress; }
 .button-dark { background: var(--raised); color: var(--text); border: 1px solid var(--hairline); }
 .button-dark:hover { background: var(--hairline); }
@@ -140,7 +153,12 @@ a { color: inherit; }
 .stages li { display: flex; gap: 16px; align-items: baseline; color: var(--text-subtle); }
 .stages li[data-current="true"] { color: var(--text); }
 .stages time { color: var(--text-muted); min-width: 64px; }
-.running-bar { height: 1px; background: var(--raised); overflow: hidden; margin-top: 16px; }
+.stages li { animation: rise 0.25s var(--ease-out) both; }
+.stages li[data-current="true"] span::after { content: "_"; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.running { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.running time { font-variant-numeric: tabular-nums; min-width: 6ch; text-align: right; }
+.running-bar { flex: 1; height: 1px; background: var(--raised); overflow: hidden; }
 .running-bar::after {
   content: ""; display: block; height: 100%; width: 30%; background: var(--text-subtle);
   animation: run 1.2s var(--ease) infinite;
@@ -174,6 +192,20 @@ td.num, th.num { text-align: right; }
 .margin-bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--text-subtle); border-radius: 3px; }
 .margin-bar .line { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--text); }
 .margin-bar[data-short="true"] .fill { background: var(--liquidated); }
+
+/* The report reveal: tiles rise in, then in each scenario the collateral bar fills to where the
+   reopen left it and the verdict lands after it, so the result reads as an outcome. */
+.tile, .scenario, .fix { animation: rise 0.4s var(--ease-out) both; }
+.tile:nth-child(2) { animation-delay: 50ms; }
+.tile:nth-child(3) { animation-delay: 100ms; }
+.tile:nth-child(4) { animation-delay: 150ms; }
+.scenario { animation-delay: 200ms; }
+.scenario:nth-child(2) { animation-delay: 280ms; }
+.scenario:nth-child(3) { animation-delay: 360ms; }
+.fix { animation-delay: 500ms; }
+.margin-bar .fill { transform-origin: left; animation: fill 0.7s var(--ease-out) 0.4s both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.verdict { animation: rise 0.3s var(--ease-out) 1.1s both; }
 
 .callout { background: var(--card); color: var(--card-text); border-radius: var(--radius-card); padding: 24px; display: grid; gap: 16px; }
 .callout .eyebrow { color: var(--card-text); }

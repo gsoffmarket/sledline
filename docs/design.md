@@ -26,7 +26,11 @@ The accent fails on the light card (2.9:1), so there it appears only as the deco
 - **Dark canvas.** Traders check this in the evening before the Friday close, often next to a trading terminal.
 - **Type.** Geist 400 for everything, with tight display tracking (-0.04em at 72px). Geist Mono, 12px uppercase, for labels, tickers and the fork label.
 - **Shape.** 3px controls and 10px cards, hairline borders, and no shadows.
-- **Motion.** One loop, the progress bar while a fork run is working. It is removed under `prefers-reduced-motion`.
+- **Motion.** Every movement means something, and all of it is removed under `prefers-reduced-motion`:
+  - One entrance per page: the hero rises in, then the header mark plays the reopen, with Sunday's level snapping down from Friday's.
+  - While a fork run works, and only then: the progress bar, a blinking cursor on the current stage and a live clock.
+  - When the report arrives, tiles and scenarios rise in, each collateral bar fills to where the reopen left it, and the verdict lands after the bar.
+  - No scroll-triggered reveals, parallax or springs: the method section is reference copy and stays still.
 - **Fonts.** Geist and Geist Mono ship through the `geist` package (SIL OFL 1.1).
 
 ## Logo
