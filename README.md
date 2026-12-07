@@ -148,8 +148,8 @@ Open http://localhost:3000 and paste a Phoenix wallet that holds stock or commod
 | Environment | How |
 | --- | --- |
 | Laptop | `pnpm dev`, or `pnpm build && pnpm start` |
-| Server or VPS | Node 22+, `pnpm build && pnpm start`, about 1 GB of memory per concurrent test |
-| Vercel | Import the repo; the API routes run as 300-second Node functions and LiteSVM's Linux binary is traced in. This is how the live app runs |
+| Server or VPS | The Docker image (`Dockerfile`, `deploy/compose.yml`), or Node 22+ with `pnpm build && pnpm start`. About 600 MB of memory per concurrent test. This is how the live API runs |
+| Vercel | Import the repo. Alone, the API routes run as 300-second Node functions. With `SLEDLINE_API_ORIGIN` set, Vercel serves the page and proxies the API to your server. This is how the live page runs |
 | Cloud functions | Any Node runtime that loads native addons and allows 300-second requests |
 
 Set `SOLANA_RPC_URL` to use a dedicated RPC instead of the public endpoint. See [docs/operations.md](docs/operations.md).
