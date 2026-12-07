@@ -17,7 +17,7 @@ export type ReopenMove = {
 };
 
 /** Exposure is one position, reduced to what the scenario maths needs. */
-export type Exposure = { symbol: string; notionalUsd: number; side: "long" | "short" };
+export type Exposure = { symbol: string; notionalUsd: number; side: "long" | "short"; maxLeverage: number };
 
 const HOUR_MS = 3_600_000;
 const CLOSURE_MIN_MS = 12 * HOUR_MS;
@@ -103,12 +103,34 @@ export function worstRecorded(exposures: Exposure[], history: Map<string, Reopen
   return { id: "worst-recorded", label: "Worst recorded reopen", reopenAt: worst.reopenAt, moves: worst.moves };
 }
 
+/**
+ * bandEdgeStress is the PRD's "band edge plus the worst recorded open": while closed, Phoenix lets a
+ * thin book drift each market up to 1/maxLeverage from its close, and the reopen then snaps by that
+ * market's worst recorded move. Every held market takes both, against the side held.
+ */
+export function bandEdgeStress(exposures: Exposure[], history: Map<string, ReopenMove[]>): Scenario {
+  const moves = new Map<string, number>();
+  for (const exposure of exposures) {
+    assert(exposure.maxLeverage > 1, `${exposure.symbol}: max leverage must exceed 1, got ${exposure.maxLeverage}`);
+    const band = 1 / exposure.maxLeverage;
+    const recorded = history.get(exposure.symbol) ?? [];
+    if (exposure.side === "long") {
+      const snap = Math.min(0, ...recorded.map((move) => move.down));
+      moves.set(exposure.symbol, (1 - band) * (1 + snap) - 1);
+    } else {
+      const snap = Math.max(0, ...recorded.map((move) => move.up));
+      moves.set(exposure.symbol, (1 + band) * (1 + snap) - 1);
+    }
+  }
+  return { id: "band-edge", label: "Band edge plus worst recorded reopen", reopenAt: null, moves };
+}
+
 /** uniformGap moves every held market by `gap` against the side held. */
 export function uniformGap(exposures: Exposure[], gap: number): Scenario {
   assert(gap > 0 && gap < 1, `gap must be a fraction in (0, 1), got ${gap}`);
   return {
-    id: `gap-${gap}`,
-    label: `Every market ${(gap * 100).toFixed(1)}% against you`,
+    id: `gap-${gap.toFixed(4)}`,
+    label: `Every closing market ${(gap * 100).toFixed(1)}% against you`,
     reopenAt: null,
     moves: new Map(exposures.map((exposure) => [exposure.symbol, exposure.side === "long" ? -gap : gap])),
   };

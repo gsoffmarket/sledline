@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Bar, Calendar } from "./phoenix";
-import { closures, nyToUtc, reopenMoves, uniformGap, worstRecorded, type Exposure, type ReopenMove } from "./reopen";
+import { bandEdgeStress, closures, nyToUtc, reopenMoves, uniformGap, worstRecorded, type Exposure, type ReopenMove } from "./reopen";
 
 const weekday = (internal: { start: string; end: string }[]) => ({ CASH_SESSION: [{ start: "09:30:00", end: "16:00:00" }], INTERNAL: internal });
 // Shaped like phoenixcdn.trade/calendars/us_equities_extended.json.
@@ -97,8 +97,8 @@ describe("reopenMoves", () => {
 describe("worstRecorded", () => {
   const move = (reopenAt: number, down: number, up: number): ReopenMove => ({ closeAt: reopenAt - 1, reopenAt, closeMark: 100, down, up, source: "phoenix" });
   const exposures: Exposure[] = [
-    { symbol: "NVDA", notionalUsd: 10_000, side: "long" },
-    { symbol: "GOLD", notionalUsd: 5_000, side: "short" },
+    { symbol: "NVDA", notionalUsd: 10_000, side: "long", maxLeverage: 20 },
+    { symbol: "GOLD", notionalUsd: 5_000, side: "short", maxLeverage: 10 },
   ];
 
   test("picks the reopen that costs the whole account the most, each market against its side", () => {
@@ -125,10 +125,42 @@ describe("worstRecorded", () => {
   });
 });
 
+describe("bandEdgeStress", () => {
+  const move = (down: number, up: number): ReopenMove => ({ closeAt: 0, reopenAt: 1, closeMark: 100, down, up, source: "phoenix" });
+  const exposures: Exposure[] = [
+    { symbol: "NVDA", notionalUsd: 1, side: "long", maxLeverage: 20 },
+    { symbol: "GOLD", notionalUsd: 1, side: "short", maxLeverage: 10 },
+  ];
+
+  test("drifts to the adverse band edge, then applies the market's worst recorded snap", () => {
+    const history = new Map([
+      ["NVDA", [move(-0.02, 0.01), move(-0.06, 0.03)]],
+      ["GOLD", [move(-0.01, 0.04), move(-0.03, 0.02)]],
+    ]);
+    const moves = bandEdgeStress(exposures, history).moves;
+    expect(moves.get("NVDA")).toBeCloseTo(0.95 * 0.94 - 1);
+    expect(moves.get("GOLD")).toBeCloseTo(1.1 * 1.04 - 1);
+  });
+
+  test("uses the band edge alone when a market has no recorded reopen", () => {
+    const moves = bandEdgeStress(exposures, new Map()).moves;
+    expect(moves.get("NVDA")).toBeCloseTo(-0.05);
+    expect(moves.get("GOLD")).toBeCloseTo(0.1);
+  });
+
+  test("never lets a favourable recorded move soften the stress", () => {
+    const moves = bandEdgeStress(exposures, new Map([["NVDA", [move(0.02, 0.05)]]])).moves;
+    expect(moves.get("NVDA")).toBeCloseTo(-0.05);
+  });
+});
+
 describe("uniformGap", () => {
   test("moves longs down and shorts up", () => {
-    const scenario = uniformGap([{ symbol: "NVDA", notionalUsd: 1, side: "long" }, { symbol: "GOLD", notionalUsd: 1, side: "short" }], 0.1);
-    expect(Object.fromEntries(scenario.moves)).toEqual({ NVDA: -0.1, GOLD: 0.1 });
+    const exposures: Exposure[] = [
+      { symbol: "NVDA", notionalUsd: 1, side: "long", maxLeverage: 20 },
+      { symbol: "GOLD", notionalUsd: 1, side: "short", maxLeverage: 10 },
+    ];
+    expect(Object.fromEntries(uniformGap(exposures, 0.1).moves)).toEqual({ NVDA: -0.1, GOLD: 0.1 });
   });
 
   test.each([0, 1, -0.1, Number.NaN])("rejects gap %s", (gap) => {
