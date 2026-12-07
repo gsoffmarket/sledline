@@ -66,13 +66,13 @@ export function Header() {
           <button
             ref={button}
             type="button"
-            className="menu-button mono"
+            className="menu-button"
             aria-expanded={open}
             aria-controls="nav-links"
             aria-label={open ? text.nav.close : text.nav.open}
             onClick={() => setOpen(!open)}
           >
-            {open ? text.nav.closeShort : text.nav.menuShort}
+            <span className="hamburger" data-open={open} aria-hidden="true"><span /><span /><span /></span>
           </button>
         </div>
       </nav>
