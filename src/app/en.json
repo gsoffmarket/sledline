@@ -1,0 +1,112 @@
+{
+  "brand": "Sledline",
+  "tagline": "Crash-test your Phoenix account against the Sunday reopen.",
+  "nav": {
+    "test": "Crash test",
+    "method": "Method",
+    "open": "Open menu",
+    "close": "Close menu",
+    "phoenix": "Phoenix",
+    "menuShort": "Menu",
+    "closeShort": "Close"
+  },
+  "hero": {
+    "eyebrow": "Phoenix stock and commodity perps",
+    "title": "Will your account survive the reopen?",
+    "body": "From Friday 8pm to Sunday 8pm New York time, Phoenix prices stocks from its own book. At the reopen the price snaps to the real market, every stock in your account at once. Sledline copies your account onto a mainnet fork, forces the reopen, and lets Phoenix's own program decide what it liquidates. Then it finds the fix and proves it survives."
+  },
+  "form": {
+    "label": "Phoenix wallet address",
+    "placeholder": "Paste a wallet, e.g. 7xKX…",
+    "submit": "Run crash test",
+    "running": "Running",
+    "hint": "Read-only. Nothing is signed or sent to mainnet during the test."
+  },
+  "stages": {
+    "title": "Crash test in progress"
+  },
+  "errors": {
+    "invalid-wallet": "That is not a Solana address. Check it and try again.",
+    "no-phoenix-account": "No Phoenix account for this wallet. It may trade from another wallet.",
+    "no-closing-exposure": "This wallet holds no positions in markets that close for the weekend. Crypto perps trade against outside prices all weekend, so there is no reopen to test.",
+    "busy": "Other crash tests are running. Try again in half a minute.",
+    "fork-failed": "The fork could not finish this test. Try again; if it keeps failing, the public Solana RPC may be rate-limiting.",
+    "network": "The connection dropped before the test finished. Try again."
+  },
+  "report": {
+    "forkLabel": "Fork result (LiteSVM mainnet fork)",
+    "subaccount": "Subaccount",
+    "cross": "cross margin",
+    "isolated": "isolated",
+    "today": "Today",
+    "collateral": "Effective collateral",
+    "maintenance": "Maintenance margin",
+    "positions": "Positions",
+    "scenario": "Scenario",
+    "market": "Market",
+    "side": "Side",
+    "move": "Reopen move",
+    "notional": "Notional",
+    "afterReopen": "After the reopen",
+    "afterLiquidation": "After Phoenix liquidates",
+    "liquidations": "Phoenix liquidated",
+    "none": "Nothing",
+    "recordedOn": "Recorded reopen",
+    "verdict": {
+      "survives": "Survives",
+      "liquidated": "Liquidated",
+      "underwater": "Underwater"
+    },
+    "verdictDetail": {
+      "survives": "Phoenix does not liquidate anything.",
+      "liquidated": "Phoenix liquidates positions until the account is back above maintenance.",
+      "underwater": "Collateral is gone. Phoenix hands the whole account to its backstop."
+    },
+    "breaking": {
+      "title": "Breaking gap",
+      "body": "Phoenix starts liquidating this account if every closing market reopens {gap} against you.",
+      "none": "Phoenix does not liquidate this account even if every closing market reopens 60% against you."
+    },
+    "fix": {
+      "title": "The fix",
+      "none": "No fix needed: the account survives every scenario on the fork.",
+      "deposit": "Deposit {amount} USDC into this subaccount.",
+      "verified": "Rerun on the fork with the deposit",
+      "sign": "Sign the deposit in your wallet"
+    },
+    "testedAt": "Tested {time}. Prices and positions move; test again before the close.",
+    "verdictHeader": "Verdict"
+  },
+  "method": {
+    "title": "How the crash test works",
+    "steps": [
+      [
+        "Copy",
+        "Phoenix's program, its global state, your trader accounts and every order book you touch are copied from mainnet into LiteSVM, a local Solana runtime."
+      ],
+      [
+        "Force",
+        "Sledline takes over the fork's oracle feeds and walks prices to the reopen level in steps Phoenix accepts. Makers requote, as they do at a real open."
+      ],
+      [
+        "Liquidate",
+        "Liquidation on Phoenix is permissionless. Sledline sends the same instruction keepers send on mainnet, and Phoenix's program decides what is liquidated."
+      ],
+      [
+        "Fix",
+        "Sledline sizes the smallest deposit from the deficit Phoenix reports, reruns every scenario on the fork with it, and only shows a fix that survives."
+      ]
+    ],
+    "scenarios": "Two scenarios run for every account: the worst reopen Phoenix has recorded for the markets you hold, applied to all of them at once, and the band edge plus each market's worst recorded snap."
+  },
+  "footer": {
+    "about": "A crash test for Phoenix perp accounts. Every result comes from a mainnet fork, not from mainnet.",
+    "product": "Product",
+    "project": "Project",
+    "phoenix": "Phoenix",
+    "hackathon": "Solana hackathon",
+    "scope": "Not financial advice. Fork results show what Phoenix's program does at a forced price, not a prediction of Sunday's price.",
+    "top": "Back to top",
+    "external": "opens in a new tab"
+  }
+}
