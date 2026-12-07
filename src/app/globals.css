@@ -80,7 +80,8 @@ a { color: inherit; }
   border-bottom: 1px solid var(--raised);
 }
 .header .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-.wordmark { text-decoration: none; letter-spacing: 0.08em; color: var(--text); }
+.wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; letter-spacing: 0.08em; color: var(--text); }
+.mark { flex: none; }
 .nav-links { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
 .nav-links a { text-decoration: none; font-size: 14px; text-transform: uppercase; color: var(--text); transition: color 0.15s var(--ease); }
 .nav-links a:hover { color: var(--chalk); }

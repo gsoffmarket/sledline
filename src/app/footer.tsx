@@ -1,4 +1,5 @@
 import text from "./en.json";
+import { Mark } from "./mark";
 
 const GROUPS = [
   { title: text.footer.product, links: [{ href: "#test", label: text.nav.test }, { href: "#method", label: text.nav.method }] },
@@ -18,7 +19,7 @@ export function Footer() {
       <div className="wrap">
         <div className="footer-top">
           <div className="footer-brand">
-            <span className="mono">{text.brand}</span>
+            <span className="mono wordmark"><Mark />{text.brand}</span>
             <p>{text.footer.about}</p>
           </div>
           {GROUPS.map((group) => (
