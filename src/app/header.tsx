@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import text from "./en.json";
+import { Mark } from "./mark";
 
 const LINKS = [
   { href: "#test", label: text.nav.test },
@@ -38,7 +39,7 @@ export function Header() {
   return (
     <header className="header">
       <nav className="wrap" aria-label="Main">
-        <a href="#top" className="wordmark mono">{text.brand}</a>
+        <a href="#top" className="wordmark mono"><Mark />{text.brand}</a>
         <button
           ref={button}
           type="button"

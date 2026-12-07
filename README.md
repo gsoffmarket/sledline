@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo.svg">
+  <img src="public/brand/logo-on-light.svg" alt="Sledline" height="32">
+</picture>
+
 # Sledline
 
 **A crash test for Phoenix perp accounts on Solana: see whether the Sunday stock reopen gets your account liquidated, then sign the fix that survives it.**
