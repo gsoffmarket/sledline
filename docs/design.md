@@ -28,3 +28,9 @@ The accent fails on the light card (2.9:1), so there it appears only as the deco
 - **Shape.** 3px controls and 10px cards, hairline borders, and no shadows.
 - **Motion.** One loop, the progress bar while a fork run is working. It is removed under `prefers-reduced-motion`.
 - **Fonts.** Geist and Geist Mono ship through the `geist` package (SIL OFL 1.1).
+
+## Logo
+
+- **Mark.** Friday's price level, a gap where nothing trades, and Sunday's lower level with the accent dot at the reopen. Two 4-unit bars and an 8-unit dot on a 32-unit grid, so it stays legible as a 16px favicon. The dot is the accent because the reopen is where Phoenix liquidates.
+- **Wordmark.** "SLEDLINE" in Geist Mono at 0.08em tracking, converted to paths so the files need no font.
+- **Files.** `public/brand/logo.svg` (on dark), `public/brand/logo-on-light.svg`, `public/brand/mark.svg`, and `src/app/icon.svg` (favicon, mark on the canvas colour). The app draws the mark inline from `src/app/mark.tsx` in `currentColor`.
