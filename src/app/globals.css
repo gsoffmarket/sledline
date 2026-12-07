@@ -21,6 +21,8 @@
   --width-max: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-snap: cubic-bezier(0.7, 0, 0.9, 0.4);
   --header-height: 64px;
 
   color-scheme: dark;
@@ -81,7 +83,17 @@ a { color: inherit; }
 }
 .header .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; letter-spacing: 0.08em; color: var(--text); }
-.mark { flex: none; }
+.mark { flex: none; overflow: visible; }
+
+/* The page's one entrance: the hero rises in, then the header mark plays the reopen. Sunday's
+   level starts at Friday's (12 units up) and gaps down to where it trades. */
+.header .mark-sunday { animation: reopen 0.24s var(--ease-snap) 0.6s both; }
+@keyframes reopen { from { transform: translateY(-12px); } }
+.hero > div > *, .test-form { animation: rise 0.5s var(--ease-out) both; }
+.hero > div > :nth-child(2) { animation-delay: 60ms; }
+.hero > div > :nth-child(3) { animation-delay: 120ms; }
+.test-form { animation-delay: 180ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .nav-links { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
 .nav-links a { text-decoration: none; font-size: 14px; text-transform: uppercase; color: var(--text); transition: color 0.15s var(--ease); }
 .nav-links a:hover { color: var(--chalk); }
