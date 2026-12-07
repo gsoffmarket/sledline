@@ -7,6 +7,8 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)
 ![Node](https://img.shields.io/badge/node-%3E%3D22-339933.svg)
 
+**Live:** [sledline-ashen.vercel.app](https://sledline-ashen.vercel.app)
+
 Paste a Phoenix wallet. Sledline does the following:
 - Copies the account onto a mainnet fork.
 - Forces the weekend reopen at the worst price moves recorded for the markets you hold.
@@ -113,7 +115,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000 and paste a Phoenix wallet that holds stock or commodity perps.
+Open http://localhost:3000 and paste a Phoenix wallet that holds stock or commodity perps, or use the live app at https://sledline-ashen.vercel.app.
 
 ## Reproduce the results
 
@@ -142,6 +144,7 @@ Open http://localhost:3000 and paste a Phoenix wallet that holds stock or commod
 | --- | --- |
 | Laptop | `pnpm dev`, or `pnpm build && pnpm start` |
 | Server or VPS | Node 22+, `pnpm build && pnpm start`, about 1 GB of memory per concurrent test |
+| Vercel | Import the repo; the API routes run as 300-second Node functions and LiteSVM's Linux binary is traced in. This is how the live app runs |
 | Cloud functions | Any Node runtime that loads native addons and allows 300-second requests |
 
 Set `SOLANA_RPC_URL` to use a dedicated RPC instead of the public endpoint. See [docs/operations.md](docs/operations.md).
