@@ -1,5 +1,5 @@
 // Streams a crash test as newline-delimited JSON: one {"type":"stage"} line per stage, then a single
-// {"type":"report"} or {"type":"error"} line. A fork costs seconds of CPU and a few hundred MB, so
+// {"type":"report"} or {"type":"error"} line. A fork costs seconds of CPU and peaks near 600 MB, so
 // runs are capped globally and per client.
 import { randomUUID } from "node:crypto";
 import { isAddress } from "@solana/kit";
@@ -11,7 +11,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-const RUNS_MAX = 2;
+// A small server lowers this with CRASH_RUNS_MAX; the VPS runs one at a time.
+const RUNS_MAX = Number(process.env.CRASH_RUNS_MAX ?? "2");
+if (!Number.isInteger(RUNS_MAX) || RUNS_MAX < 1 || RUNS_MAX > 16) throw new Error("CRASH_RUNS_MAX must be an integer from 1 to 16");
 const RETRY_AFTER_S = 30;
 const running = new Set<string>();
 
