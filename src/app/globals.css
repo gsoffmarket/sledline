@@ -99,8 +99,18 @@ a { color: inherit; }
 .nav-links a:hover { color: var(--chalk); }
 .nav-links a[aria-current="page"] { color: var(--text-subtle); }
 .menu-button { display: none; }
+.header-actions { display: flex; align-items: center; gap: 32px; }
+.github-button {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--hairline); border-radius: var(--radius-control);
+  color: var(--text); text-decoration: none;
+  transition: border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.github-button:hover { border-color: var(--text-muted); color: var(--chalk); }
 
 @media (max-width: 767px) {
+  .header-actions { gap: 8px; }
   .menu-button {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 44px; min-height: 44px;

@@ -1,4 +1,5 @@
 import text from "./en.json";
+import { REPOSITORY } from "./header";
 import { Mark } from "./mark";
 
 const GROUPS = [
@@ -6,6 +7,7 @@ const GROUPS = [
   {
     title: text.footer.project,
     links: [
+      { href: REPOSITORY, label: text.footer.github, external: true },
       { href: "https://phoenix.trade", label: text.footer.phoenix, external: true },
       { href: "https://hackathons.solana.com/hackathons/perps-and-prediction-markets", label: text.footer.hackathon, external: true },
     ],
