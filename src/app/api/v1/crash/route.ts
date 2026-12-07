@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-// A small server lowers this with CRASH_RUNS_MAX; the VPS runs one at a time.
+// A small server lowers this with CRASH_RUNS_MAX; the VPS fallback runs one at a time.
 const RUNS_MAX = Number(process.env.CRASH_RUNS_MAX ?? "2");
 if (!Number.isInteger(RUNS_MAX) || RUNS_MAX < 1 || RUNS_MAX > 16) throw new Error("CRASH_RUNS_MAX must be an integer from 1 to 16");
 const RETRY_AFTER_S = 30;
