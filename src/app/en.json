@@ -108,5 +108,18 @@
     "scope": "Not financial advice. Fork results show what Phoenix's program does at a forced price, not a prediction of Sunday's price.",
     "top": "Back to top",
     "external": "opens in a new tab"
+  },
+  "sign": {
+    "choose": "Sign the deposit with",
+    "noWallet": "No Solana wallet found in this browser. Install one that supports Wallet Standard, such as Phantom, Backpack or Solflare, then reload.",
+    "wrongWallet": "The connected wallet is {connected}. Connect the wallet you crash-tested, {expected}.",
+    "building": "Building the deposit and simulating it on mainnet",
+    "simulated": "Simulated on mainnet: Phoenix accepts this deposit.",
+    "rejectedBySimulation": "Mainnet simulation rejected the deposit. The wallet may not hold {amount} USDC plus fees.",
+    "signing": "Waiting for your wallet",
+    "sent": "Deposit sent. Mainnet transaction:",
+    "declined": "The wallet declined to sign. Nothing was sent.",
+    "failed": "The deposit could not be built. Try again.",
+    "disclosure": "This is a real mainnet transaction. Sledline builds it with Phoenix's own SDK; your wallet signs and sends it. Sledline never holds your keys and charges no fee."
   }
 }

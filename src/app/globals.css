@@ -193,6 +193,11 @@ small, .small { font-size: 14px; }
 caption { text-align: left; padding-bottom: 8px; }
 .method-note { color: var(--text-subtle); max-width: 70ch; margin-top: 40px; }
 
+.sign { display: grid; gap: 12px; }
+.sign p { margin: 0; }
+.sign-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sign-row .button { display: inline-flex; align-items: center; gap: 8px; }
+
 /* Footer: brand, then link groups two to a row on phones; brand above groups on tablets; one row on desktop. */
 .footer { border-top: 1px solid var(--raised); padding: 80px 0 32px; margin-top: 40px; }
 .footer-top { display: grid; gap: 40px; grid-template-columns: 1fr 1fr; }

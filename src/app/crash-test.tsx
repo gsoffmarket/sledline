@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import type { AccountReport, CrashReport, Run, ScenarioSummary } from "@/crash";
 import type { Margin } from "@/fork";
 import text from "./en.json";
+import { SignFix } from "./sign-fix";
 
 type Stage = { stage: string; atMs: number };
 type ErrorCode = keyof typeof text.errors;
@@ -143,7 +144,7 @@ function Report({ report }: { report: CrashReport }) {
   return (
     <>
       {report.accounts.map((account) => (
-        <Account key={account.subaccount} account={account} scenarios={scenarios} />
+        <Account key={account.subaccount} account={account} scenarios={scenarios} authority={report.authority} />
       ))}
       <div className="wrap">
         <p className="muted small">{text.report.testedAt.replace("{time}", date.format(report.testedAt))}</p>
@@ -152,7 +153,7 @@ function Report({ report }: { report: CrashReport }) {
   );
 }
 
-function Account({ account, scenarios }: { account: AccountReport; scenarios: Map<string, ScenarioSummary> }) {
+function Account({ account, scenarios, authority }: { account: AccountReport; scenarios: Map<string, ScenarioSummary>; authority: string }) {
   const kind = account.subaccount === 0 ? text.report.cross : text.report.isolated;
   return (
     <section className="section" aria-labelledby={`sub-${account.subaccount}`}>
@@ -184,7 +185,7 @@ function Account({ account, scenarios }: { account: AccountReport; scenarios: Ma
             />
           )}
         </div>
-        <Fix account={account} scenarios={scenarios} />
+        <Fix account={account} scenarios={scenarios} authority={authority} />
       </div>
     </section>
   );
@@ -262,7 +263,7 @@ function MarginBar({ margin, label }: { margin: Margin; label: string }) {
   );
 }
 
-function Fix({ account, scenarios }: { account: AccountReport; scenarios: Map<string, ScenarioSummary> }) {
+function Fix({ account, scenarios, authority }: { account: AccountReport; scenarios: Map<string, ScenarioSummary>; authority: string }) {
   if (!account.fix) return <p className="subtle fix-none">{text.report.fix.none}</p>;
   return (
     <div className="callout fix">
@@ -286,6 +287,7 @@ function Fix({ account, scenarios }: { account: AccountReport; scenarios: Map<st
           </tbody>
         </table>
       </div>
+      <SignFix authority={authority} subaccount={account.subaccount} amountUsd={account.fix.depositUsd} amountLabel={usd.format(account.fix.depositUsd)} />
     </div>
   );
 }
