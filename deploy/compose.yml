@@ -1,0 +1,31 @@
+# The crash-test server on the shared VPS. It lives in ~/sledline and touches nothing outside it.
+# Limits keep the other projects safe: a hard memory cap, and if the host itself runs short, the
+# kernel kills this container before anyone else's.
+name: sledline
+
+services:
+  app:
+    image: sledline:${SLEDLINE_TAG:?set SLEDLINE_TAG to the image tag to run}
+    restart: unless-stopped
+    environment:
+      CRASH_RUNS_MAX: 1
+      # SOLANA_RPC_URL: set a dedicated endpoint here to replace the public RPC.
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1.5
+    pids_limit: 256
+    oom_score_adj: 1000
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes: [programs:/cache/programs]
+    # Bound only on the gateway of the shared Caddy's network, the way the other projects here are, so
+    # the proxy reaches it and the internet does not. Never join that network itself.
+    ports: ["172.18.0.1:8730:3000"]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  programs:

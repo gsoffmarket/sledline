@@ -59,6 +59,7 @@ Each step exists because Phoenix refused without it:
 | Margin reads | Hawkeye, Phoenix's read-only view program, on the fork | Re-implementing margin maths client-side. |
 | Fix | Smallest verified USDC deposit | Size-down orders: they need order placement through the trader's position authority on the fork. That is planned but not built. |
 | Delivery | One Next.js app, progress streamed as NDJSON over one GET | A job queue and worker: a run takes about 45 seconds, and a stream keeps it to one deployable unit. |
+| Hosting | Page on Vercel; API on a VPS in a capped container, reached through a `beforeFiles` rewrite | Forks in Vercel functions: each run is a cold 300-second function with a fresh program cache. Calling the VPS from the browser: it needs CORS and a second origin. |
 | Wallet | Wallet Standard (`@wallet-standard/app`) | The wallet-adapter stack: several packages and React providers to reach the same two features. |
 
 ## Defaults applied
@@ -68,7 +69,7 @@ Each step exists because Phoenix refused without it:
 - **Money.** Amounts that move (the deposit) cross the API as integer micro-USDC. Margin figures are display-only USD read from Hawkeye.
 - **API.** Under `/v1`. Errors are RFC 9457 problem documents with a stable `code`.
 - **Idempotency.** `POST /api/v1/fix` creates nothing server-side: it builds and simulates an unsigned transaction. The trader's wallet sends it once, and the blockhash expiry bounds replays.
-- **Rate limits.** At most two crash tests at once and one per client. Beyond that the API returns 429 with `Retry-After`.
+- **Rate limits.** At most `CRASH_RUNS_MAX` crash tests at once (two by default, one on the shared VPS) and one per client. Beyond that the API returns 429 with `Retry-After`.
 - **Input.** The wallet is parsed as a Solana address at the boundary. The subaccount and amount are bounded integers.
 - **Config.** `SOLANA_RPC_URL` (default: the public mainnet RPC) is validated when the server loads.
 - **Logging.** Structured JSON to stdout with request IDs, and no wallet addresses.
