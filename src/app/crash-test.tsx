@@ -107,7 +107,7 @@ export function CrashTest({ children }: { children: ReactNode }) {
         </section>
       </div>
       <div aria-live="polite">
-        {state.status === "running" && <Progress stages={state.stages} running />}
+        {state.status === "running" && <Progress stages={state.stages} />}
         {state.status === "failed" && (
           <div className="wrap"><p className="alert" role="alert">{text.errors[state.code]}</p></div>
         )}
@@ -121,19 +121,19 @@ function errorCode(code: string | undefined): ErrorCode {
   return code && code in text.errors ? (code as ErrorCode) : "fork-failed";
 }
 
-function Progress({ stages, running }: { stages: Stage[]; running: boolean }) {
+function Progress({ stages }: { stages: Stage[] }) {
   return (
     <section className="section" aria-label={text.stages.title}>
       <div className="wrap">
         <ol className="stages">
           {stages.map((stage, index) => (
-            <li key={stage.stage} data-current={running && index === stages.length - 1}>
+            <li key={stage.stage} data-current={index === stages.length - 1}>
               <time className="mono">{(stage.atMs / 1000).toFixed(1)}s</time>
               <span>{stage.stage}</span>
             </li>
           ))}
         </ol>
-        {running && <div className="running-bar" aria-hidden="true" />}
+        <div className="running-bar" aria-hidden="true" />
       </div>
     </section>
   );
