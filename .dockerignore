@@ -1,0 +1,8 @@
+.git
+.next
+node_modules
+.cache
+.env*
+.vercel
+.claude
+AGENTS.md
